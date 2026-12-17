@@ -1,11 +1,71 @@
 {
-  "generatedAt": "2026-12-06T13:08:44.071Z",
+  "generatedAt": "2026-12-17T16:44:42.529Z",
   "channel": {
     "name": "Le Hussard",
     "handle": "@LeHussard",
     "url": "https://www.youtube.com/@LeHussard"
   },
   "videos": [
+    {
+      "id": "B3kM5Klyk6E",
+      "title": "JEAN RASPAIL, L'HOMME QUI AVAIT ANNONCÉ L'INVASION MIGRATOIRE DE LA FRANCE DÈS 1973 ! (Basé ?)",
+      "thumbnail": "https://i.ytimg.com/vi/B3kM5Klyk6E/hqdefault.jpg",
+      "youtubeUrl": "https://www.youtube.com/watch?v=B3kM5Klyk6E",
+      "links": [
+        {
+          "label": "Le Camp des Saints",
+          "author": "Jean Raspail",
+          "keywords": [
+            "roman",
+            "politique",
+            "société",
+            "française",
+            "xxe siècle"
+          ],
+          "url": "https://link.amazon/B09Hf18m6",
+          "type": "amazon"
+        },
+        {
+          "label": "Moi, Antoine de Tounens, roi de Patagonie",
+          "author": "Jean Raspail",
+          "keywords": [
+            "roman",
+            "histoire",
+            "aventure",
+            "française",
+            "xxe siècle"
+          ],
+          "url": "https://link.amazon/B0fVUxc0K",
+          "type": "amazon"
+        },
+        {
+          "label": "Qui se souvient des hommes",
+          "author": "Jean Raspail",
+          "keywords": [
+            "roman",
+            "histoire",
+            "société",
+            "française",
+            "xxe siècle"
+          ],
+          "url": "https://link.amazon/B02rvzREa",
+          "type": "amazon"
+        },
+        {
+          "label": "Sur les chemins noirs",
+          "author": "Sylvain Tesson",
+          "keywords": [
+            "autobiographie",
+            "voyage",
+            "exploration",
+            "française",
+            "témoignage"
+          ],
+          "url": "https://link.amazon/B06McLy6D",
+          "type": "amazon"
+        }
+      ]
+    },
     {
       "id": "URGAny7cv4I",
       "title": "LE PAPE A RÉAGI À L'AFFAIRE THÉLYSON ORÉLIEN !",
