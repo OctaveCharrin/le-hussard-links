@@ -1,11 +1,123 @@
 {
-  "generatedAt": "2026-12-17T16:44:42.529Z",
+  "generatedAt": "2026-12-20T12:23:09.290Z",
   "channel": {
     "name": "Le Hussard",
     "handle": "@LeHussard",
     "url": "https://www.youtube.com/@LeHussard"
   },
   "videos": [
+    {
+      "id": "10Q1z8GhdEs",
+      "title": "LA NÉVROSÉE PREMIUM CHRISTINE ANGOT NOUS PRÉSENTE SON DERNIER NEURONE ! (Il ne fonctionne pas.)",
+      "thumbnail": "https://i.ytimg.com/vi/10Q1z8GhdEs/hqdefault.jpg",
+      "youtubeUrl": "https://www.youtube.com/watch?v=10Q1z8GhdEs",
+      "links": [
+        {
+          "label": "Mémoires d'Hadrien",
+          "author": "Marguerite Yourcenar",
+          "keywords": [
+            "roman historique",
+            "antiquité",
+            "philosophie",
+            "française",
+            "xxe siècle"
+          ],
+          "url": "https://link.amazon/B09kYL2oi",
+          "type": "amazon"
+        },
+        {
+          "label": "L'Oeuvre au noir",
+          "author": "Marguerite Yourcenar",
+          "keywords": [
+            "roman historique",
+            "histoire",
+            "philosophie",
+            "française",
+            "xxe siècle"
+          ],
+          "url": "https://link.amazon/B0g6a16fa",
+          "type": "amazon"
+        },
+        {
+          "label": "Les Cavaliers",
+          "author": "Joseph Kessel",
+          "keywords": [
+            "roman",
+            "aventure",
+            "voyage",
+            "française",
+            "xxe siècle"
+          ],
+          "url": "https://link.amazon/B0eKXe5AE",
+          "type": "amazon"
+        },
+        {
+          "label": "La Promesse de l'aube",
+          "author": "Romain Gary",
+          "keywords": [
+            "roman",
+            "autobiographie",
+            "mémoire",
+            "française",
+            "xxe siècle"
+          ],
+          "url": "https://link.amazon/B02AYcoM5",
+          "type": "amazon"
+        },
+        {
+          "label": "Belle du Seigneur",
+          "author": "Albert Cohen",
+          "keywords": [
+            "roman",
+            "amour",
+            "société",
+            "francophone",
+            "xxe siècle"
+          ],
+          "url": "https://link.amazon/B0hlwxGPa",
+          "type": "amazon"
+        },
+        {
+          "label": "Vipère au poing",
+          "author": "Hervé Bazin",
+          "keywords": [
+            "roman",
+            "société",
+            "psychologie",
+            "française",
+            "xxe siècle"
+          ],
+          "url": "https://link.amazon/B0aOA3Pn7",
+          "type": "amazon"
+        },
+        {
+          "label": "Mort à crédit",
+          "author": "Louis-Ferdinand Céline",
+          "keywords": [
+            "roman",
+            "société",
+            "écriture",
+            "française",
+            "xxe siècle"
+          ],
+          "url": "https://link.amazon/B0dRJL13i",
+          "type": "amazon"
+        },
+        {
+          "label": "La Grève",
+          "author": "Ayn Rand",
+          "keywords": [
+            "roman",
+            "politique",
+            "philosophie",
+            "américaine",
+            "xxe siècle"
+          ],
+          "url": "https://link.amazon/B08m9Xx2e",
+          "type": "amazon"
+        }
+      ]
+    },
     {
       "id": "B3kM5Klyk6E",
       "title": "JEAN RASPAIL, L'HOMME QUI AVAIT ANNONCÉ L'INVASION MIGRATOIRE DE LA FRANCE DÈS 1973 ! (Basé ?)",
