@@ -360,13 +360,13 @@ function setupBackToTop() {
   }
 
   const showThreshold = 600;
-  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let ticking = false;
 
-  backToTop.hidden = false;
-
   const updateVisibility = () => {
-    backToTop.classList.toggle("is-visible", window.scrollY > showThreshold);
+    const visible = window.scrollY > showThreshold;
+    backToTop.inert = !visible;
+    backToTop.classList.toggle("is-visible", visible);
     ticking = false;
   };
 
@@ -383,7 +383,8 @@ function setupBackToTop() {
 
   backToTop.addEventListener("click", (event) => {
     event.preventDefault();
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+    document.querySelector(".brand")?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion.matches ? "instant" : "smooth" });
     track("back to top used", { surface: "catalogue" });
   });
 

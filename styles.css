@@ -1087,12 +1087,13 @@ code {
   .giberne-toggle {
     display: none;
   }
-  .back-to-top {
-    transition: opacity 220ms linear;
-    transform: none;
+  html {
+    scroll-behavior: auto;
   }
 
+  .back-to-top,
   .back-to-top.is-visible {
+    transition: none;
     transform: none;
   }
 }
