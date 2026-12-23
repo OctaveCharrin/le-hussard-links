@@ -2,6 +2,7 @@ import {
   dedupeBookLinks,
   filterCatalogBooks,
   getAmazonLinks,
+  groupBooksByVideo,
   matchesSearchQuery,
   normalize,
 } from "./catalog-search.js";
@@ -14,6 +15,7 @@ const skeletonCardCount = 6;
 
 const state = {
   data: null,
+  videos: new Map(),
   query: "",
   searchTracked: false,
   mode: "all", // "all" | "authors" | "videos"
@@ -262,30 +264,11 @@ function getAuthorFacets(books) {
     .sort((a, b) => a.label.localeCompare(b.label, "fr"));
 }
 
-function getVideoFacets(books) {
-  // Videos are stored newest-first, so the array index is a date proxy:
-  // order 0 = most recent, higher order = older.
-  const orderByUrl = new Map(state.data.videos.map((video, index) => [video.youtubeUrl, index]));
-
-  const byVideo = new Map();
-  for (const book of books) {
-    const existing = byVideo.get(book.videoUrl);
-    if (existing) {
-      existing.count += 1;
-    } else {
-      byVideo.set(book.videoUrl, {
-        key: book.videoUrl,
-        label: book.videoTitle,
-        count: 1,
-        order: orderByUrl.get(book.videoUrl) ?? Number.MAX_SAFE_INTEGER,
-      });
-    }
-  }
-
+function getVideoFacets() {
   const { field, dir } = state.videoSort;
   const sign = dir === "asc" ? 1 : -1;
 
-  return [...byVideo.values()].sort((a, b) => {
+  return [...state.videos.values()].sort((a, b) => {
     if (field === "alpha") {
       return sign * a.label.localeCompare(b.label, "fr");
     }
@@ -296,27 +279,20 @@ function getVideoFacets(books) {
 
 function updateStats(data) {
   const amazonLinks = dedupeBookLinks(getAmazonLinks(data));
-  const sourceVideos = new Set(amazonLinks.map((link) => link.videoUrl));
 
   document.querySelector("#updatedAt").textContent = formatDate.format(new Date(data.generatedAt));
   document.querySelector("#amazonCount").textContent = amazonLinks.length;
-  document.querySelector("#videoCount").textContent = sourceVideos.size;
+  document.querySelector("#videoCount").textContent = state.videos.size;
 }
 
 function getFilteredLinks() {
-  let books = getBooks();
-
-  if (state.mode === "authors" && state.selectedAuthor) {
-    books = books.filter((book) => book.author === state.selectedAuthor);
-  } else if (state.mode === "videos" && state.selectedVideo) {
-    books = books.filter((book) => book.videoUrl === state.selectedVideo);
+  if (state.mode === "videos") {
+    return state.videos.get(state.selectedVideo).books;
   }
-
-  if (state.mode === "all") {
-    return filterCatalogBooks(state.data, state.query);
+  if (state.mode === "authors") {
+    return getBooks().filter((book) => book.author === state.selectedAuthor);
   }
-
-  return books;
+  return filterCatalogBooks(state.data, state.query);
 }
 
 function makeInfo(text) {
@@ -331,16 +307,14 @@ function describeResults(count) {
   if (state.mode === "authors" && state.selectedAuthor) {
     return `${count} livre${plural} de ${state.selectedAuthor}`;
   }
-  if (state.mode === "videos" && state.selectedVideo) {
-    return `${count} livre${plural} dans cette vidéo`;
-  }
-  if (state.query.trim()) {
-    return `${count} livre${plural} trouvé${plural}`;
-  }
-  return `Plus de ${count} lien${plural} Amazon disponible${plural} !`;
+  return `${count} livre${plural} dans cette vidéo`;
 }
 
 function render() {
+  document.querySelector(".giberne-showcase").hidden = state.mode !== "all";
+  if (state.mode !== "all") {
+    giberneCarouselController.setFiltered(true);
+  }
   renderFacets();
   renderBooks();
 }
@@ -358,12 +332,11 @@ function renderFacets() {
     return;
   }
 
-  const books = getBooks();
-  let facets = state.mode === "authors" ? getAuthorFacets(books) : getVideoFacets(books);
-
-  const query = normalize(state.query.trim());
-  if (query) {
-    facets = facets.filter((facet) => normalize(facet.label).includes(query));
+  const items = state.mode === "authors" ? getAuthorFacets(getBooks()) : getVideoFacets();
+  const facets = items.filter((facet) => matchesSearchQuery([facet.label], state.query));
+  const selection = state.mode === "authors" ? "selectedAuthor" : "selectedVideo";
+  if (!facets.some((facet) => facet.key === state[selection])) {
+    state[selection] = null;
   }
 
   facetList.hidden = false;
@@ -385,8 +358,7 @@ function renderFacets() {
     chip.className = "facet-chip";
     chip.dataset.facetKey = facet.key;
     const active = facet.key === selectedKey;
-    chip.classList.toggle("is-active", active);
-    chip.setAttribute("aria-pressed", String(active));
+    setPressed(chip, active);
 
     const label = document.createElement("span");
     label.className = "facet-label";
@@ -405,7 +377,11 @@ function renderBooks() {
   bookGrid.removeAttribute("aria-busy");
   bookGrid.replaceChildren();
 
-  // In a browse mode with nothing selected yet, prompt the user to pick one.
+  if (state.mode !== "all" && !facetList.querySelector(".facet-chip")) {
+    resultCount.textContent = "Aucun résultat.";
+    return;
+  }
+
   if (state.mode === "authors" && !state.selectedAuthor) {
     resultCount.textContent = "Choisissez un auteur pour afficher ses livres.";
     bookGrid.append(makeInfo("Sélectionnez un auteur dans la liste ci-dessus pour voir ses livres."));
@@ -487,7 +463,9 @@ function renderSkeletons() {
 }
 
 const applySearchQuery = debounce((query) => {
+  if (state.query === query) return;
   state.query = query;
+  facetList.scrollTop = 0;
 
   if (state.data) {
     render();
@@ -509,11 +487,15 @@ searchInput.addEventListener("input", (event) => {
   applySearchQuery(nextQuery);
 });
 
+function setPressed(button, active) {
+  button.classList.toggle("is-active", active);
+  button.setAttribute("aria-pressed", String(active));
+}
+
 function updateModeButtons() {
   for (const button of browseModes.querySelectorAll(".browse-mode")) {
     const active = button.dataset.mode === state.mode;
-    button.classList.toggle("is-active", active);
-    button.setAttribute("aria-pressed", String(active));
+    setPressed(button, active);
   }
 }
 
@@ -523,7 +505,7 @@ function updateSearchPlaceholder() {
       ? "Rechercher un auteur..."
       : state.mode === "videos"
         ? "Rechercher une vidéo..."
-        : "Ex: titre, auteur, vidéo...";
+        : "Ex : aventure, fantasy, Hugo…";
 }
 
 const sortDirLabels = {
@@ -536,8 +518,7 @@ function updateSortControl() {
 
   for (const button of facetSort.querySelectorAll(".sort-btn")) {
     const active = button.dataset.sortField === field;
-    button.classList.toggle("is-active", active);
-    button.setAttribute("aria-pressed", String(active));
+    setPressed(button, active);
   }
 
   sortDir.textContent = sortDirLabels[field][dir];
@@ -567,6 +548,8 @@ browseModes?.addEventListener("click", (event) => {
   }
 
   state.mode = button.dataset.mode;
+  state.query = searchInput.value;
+  facetList.scrollTop = 0;
   updateModeButtons();
   updateSearchPlaceholder();
   refreshSearchDock(); // undock when leaving "Tout"; allow docking again on return
@@ -593,7 +576,12 @@ facetList?.addEventListener("click", (event) => {
     track("catalogue video selected", { video_url: state.selectedVideo || undefined });
   }
 
-  render();
+  // Keep the focused button and the list's scroll position intact.
+  for (const item of facetList.querySelectorAll(".is-active")) {
+    setPressed(item, false);
+  }
+  setPressed(chip, key === (state.mode === "authors" ? state.selectedAuthor : state.selectedVideo));
+  renderBooks();
 });
 
 function setupSearchDock() {
@@ -712,6 +700,11 @@ function setupSearchDock() {
       return;
     }
     docked = true;
+    // Reverse an unfinished undock without measuring the floating input.
+    if (searchBox.classList.contains("is-docked")) {
+      animateTo(1);
+      return;
+    }
 
     // Freeze the toolbar cell height so the layout below does not jump when the
     // search box leaves the normal flow.
@@ -754,28 +747,18 @@ function setupSearchDock() {
   // Dock once the catalogue toolbar has scrolled up out of view; undock when it
   // scrolls back in. The sticky bar is only used in "Tout" mode — the browse
   // modes search the facet list instead, so a floating search bar is not needed.
-  let scrolledPast = false;
-
-  const update = () => {
-    if (scrolledPast && state.mode === "all") {
+  refreshSearchDock = () => {
+    if (state.mode === "all" && toolbar.getBoundingClientRect().bottom < 0) {
       dock();
     } else {
       undock();
     }
   };
 
-  // Allow a browse-mode change to re-evaluate the dock state immediately.
-  refreshSearchDock = update;
-
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
-      update();
-    },
-    { threshold: 0 },
-  );
-
-  observer.observe(toolbar);
+  // A single jump can skip the toolbar entirely without an intersection event.
+  window.addEventListener("scroll", refreshSearchDock, { passive: true });
+  window.addEventListener("resize", refreshSearchDock);
+  refreshSearchDock();
 }
 
 document.addEventListener("click", (event) => {
@@ -845,6 +828,7 @@ async function boot() {
     }
 
     state.data = await response.json();
+    state.videos = groupBooksByVideo(state.data);
     updateStats(state.data);
     render();
   } catch (error) {

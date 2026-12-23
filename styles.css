@@ -679,6 +679,7 @@ h3 {
 }
 
 .browse {
+  grid-template-columns: minmax(0, 1fr);
   margin-top: 18px;
   display: grid;
   gap: 14px;
@@ -1293,6 +1294,7 @@ code {
   font-size: 1.05rem;
   line-height: 1;
 }
+
 /* Docked (floating) search bar: the real toolbar search box detaches and
    morphs to a centered, expanded pill at the top of the viewport while
    scrolling the catalogue. Positioning is driven by inline transform/width
@@ -1336,7 +1338,8 @@ code {
   .back-to-top.is-visible {
     transition: none;
     transform: none;
-}
+  }
+
   .search-box.is-docked {
     transition: none;
   }
